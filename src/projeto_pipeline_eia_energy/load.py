@@ -53,3 +53,46 @@ def get_engine() -> Engine:
     encoded_password = quote_plus(str(password))
     url = f"postgresql+psycopg2://{user}:{encoded_password}@{host}:{port}/{database}"
     return create_engine(url)
+
+def _ensure_tables_exist(conn, main_table: str) -> None:
+    """
+    Garante que as tabelas dimensionais e a tabela principal existem com suas chaves.
+    """
+    conn.execute(
+        text("""
+            CREATE TABLE IF NOT EXISTS "respondents" (
+                "respondent_code" TEXT PRIMARY KEY,
+                "respondent_name" TEXT
+            );
+        """)
+    )
+    conn.execute(
+        text("""
+            CREATE TABLE IF NOT EXISTS "series_types" (
+                "type" TEXT PRIMARY KEY,
+                "type_name" TEXT
+            );
+        """)
+    )
+    conn.execute(
+        text("""
+            CREATE TABLE IF NOT EXISTS "timezones" (
+                "timezone" TEXT PRIMARY KEY,
+                "timezone_description" TEXT
+            );
+        """)
+    )
+    conn.execute(
+        text(f"""
+            CREATE TABLE IF NOT EXISTS "{main_table}" (
+                "period" TEXT NOT NULL,
+                "respondent_code" TEXT NOT NULL,
+                "type" TEXT NOT NULL,
+                "timezone" TEXT NOT NULL,
+                "value" DOUBLE PRECISION,
+                "value_units" TEXT,
+                "processed_at" TEXT,
+                PRIMARY KEY ("period", "respondent_code", "type", "timezone")
+            );
+        """)
+    )
