@@ -142,3 +142,90 @@ def _upsert_dataframe(
     """)
     conn.execute(sql)
     conn.execute(text(f'DROP TABLE IF EXISTS "{staging_table}";'))
+
+def load_eia_data(
+    table_name: str,
+    df: pd.DataFrame,
+    engine: Engine | None = None,
+) -> pd.DataFrame:
+    if not isinstance(df, pd.DataFrame):
+        raise TypeError("Esperado um pandas DataFrame em 'df'.")
+
+    '''
+    Criação dos Parâmetros e endpoint do psql_db
+    '''
+    db_engine = engine or get_engine()
+
+    ''' 
+    Se o DataFrame está vazio cria as tabelas dentro do psql
+    '''
+
+    if df.empty:
+        print("Nenhum registro para carregar.")
+        with db_engine.begin() as conn:
+            _ensure_tables_exist(conn, main_table=table_name)
+        return pd.read_sql(f'SELECT COUNT(*) AS total FROM "{table_name}"', con=db_engine)
+
+    df_respondents = (
+        df[["respondent_code", "respondent_name"]]
+        .dropna(subset=["respondent_code"])
+        .drop_duplicates(subset=["respondent_code"])
+    )
+
+    df_series_types = (
+        df[["type", "type_name"]]
+        .dropna(subset=["type"])
+        .drop_duplicates(subset=["type"])
+    )
+
+    df_timezones = (
+        df[["timezone", "timezone_description"]]
+        .dropna(subset=["timezone"])
+        .drop_duplicates(subset=["timezone"])
+    )
+
+    available_pipeline_cols = [c for c in PIPELINE_TARGET_COLS if c in df.columns]
+    df_pipeline = df[available_pipeline_cols].dropna(subset=PIPELINE_CONFLICT_COLS)
+
+    with db_engine.begin() as conn:
+        _ensure_tables_exist(conn, main_table=table_name)
+
+        _upsert_dataframe(
+            conn=conn,
+            df=df_respondents,
+            target_table="respondents",
+            staging_table="stg_respondents",
+            conflict_cols=["respondent_code"],
+            update_cols=["respondent_name"],
+        )
+        _upsert_dataframe(
+            conn=conn,
+            df=df_series_types,
+            target_table="series_types",
+            staging_table="stg_series_types",
+            conflict_cols=["type"],
+            update_cols=["type_name"],
+        )
+        _upsert_dataframe(
+            conn=conn,
+            df=df_timezones,
+            target_table="timezones",
+            staging_table="stg_timezones",
+            conflict_cols=["timezone"],
+            update_cols=["timezone_description"],
+        )
+        _upsert_dataframe(
+            conn=conn,
+            df=df_pipeline,
+            target_table=table_name,
+            staging_table=f"stg_{table_name}",
+            conflict_cols=PIPELINE_CONFLICT_COLS,
+        )
+
+    print("Tabelas relacionadas e tabela principal carregadas com sucesso!")
+    df_check = pd.read_sql(
+        f'SELECT COUNT(*) AS total FROM "{table_name}"',
+        con=db_engine,
+    )
+    print(f"Total de registros em {table_name}: {df_check['total'].iloc[0]}\n")
+    return df_check
