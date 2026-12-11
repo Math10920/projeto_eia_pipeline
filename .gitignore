@@ -1,5 +1,5 @@
 .env
-src/eia_projeto_pipeline/__pycache__/
+src/projeto_pipeline_eia_energy/__pycache__/
 data/
 .venv/
 config/
