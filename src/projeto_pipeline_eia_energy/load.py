@@ -96,3 +96,49 @@ def _ensure_tables_exist(conn, main_table: str) -> None:
             );
         """)
     )
+
+def _upsert_dataframe(
+    conn,
+    df: pd.DataFrame,
+    target_table: str,
+    staging_table: str,
+    conflict_cols: list[str],
+    update_cols: list[str] | None = None,
+) -> None:
+
+    if df.empty:
+        return
+
+    
+    df_clean = df.drop_duplicates(subset=conflict_cols).reset_index(drop=True)
+    cols = list(df_clean.columns)
+    cols_sql = ", ".join(f'"{c}"' for c in cols)
+    conflict_sql = ", ".join(f'"{c}"' for c in conflict_cols)
+
+    cols_to_update = (
+        update_cols
+        if update_cols is not None
+        else [c for c in cols if c not in conflict_cols]
+    )
+
+    df_clean.to_sql(
+        name=staging_table,
+        con=conn,
+        if_exists="replace",
+        index=False,
+    )
+
+    if cols_to_update:
+        update_sql = ", ".join(f'"{c}" = EXCLUDED."{c}"' for c in cols_to_update)
+        conflict_action = f"DO UPDATE SET {update_sql}"
+    else:
+        conflict_action = "DO NOTHING"
+
+    sql = text(f"""
+        INSERT INTO "{target_table}" ({cols_sql})
+        SELECT {cols_sql} FROM "{staging_table}"
+        ON CONFLICT ({conflict_sql})
+        {conflict_action};
+    """)
+    conn.execute(sql)
+    conn.execute(text(f'DROP TABLE IF EXISTS "{staging_table}";'))
