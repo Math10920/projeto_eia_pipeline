@@ -34,3 +34,22 @@ PIPELINE_TARGET_COLS = [
     "processed_at",
 ]
 
+''' CRIANDO A CONEXÃO COM O BANCO DE DADOS '''
+def get_engine() -> Engine:
+
+    ''' Parâmetros do Banco de Dados '''
+    user = os.getenv("DB_USER") or os.getenv("USER")
+    password = os.getenv("PASSWORD")
+    database = os.getenv("DATABASE_PSQL")
+    host = os.getenv("EIA_DB_HOST") or os.getenv("DB_HOST")
+    port = os.getenv("EIA_DB_PORT") or os.getenv("DB_PORT")
+
+    if not all([user, password, database]):
+        raise ValueError(
+            "Variáveis DB_USER/USER, PASSWORD ou DATABASE_PSQL não configuradas no .env."
+        )
+
+    ''' ENDPOINT do PSQL_DB'''
+    encoded_password = quote_plus(str(password))
+    url = f"postgresql+psycopg2://{user}:{encoded_password}@{host}:{port}/{database}"
+    return create_engine(url)
