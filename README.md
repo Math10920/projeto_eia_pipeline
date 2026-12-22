@@ -1,0 +1,258 @@
+
+## **Ferramentas utilizadas no projeto**
+
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Apache Airflow](https://img.shields.io/badge/Apache%20Airflow-3.4.0-017CEE?style=for-the-badge&logo=Apache%20Airflow&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-7.2-DC382D?style=for-the-badge&logo=redis&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-Data%20Processing-150458?style=for-the-badge&logo=pandas&logoColor=white)
+![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-ORM%20%26%20Upsert-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white)
+![Parquet](https://img.shields.io/badge/Apache%20Parquet-Silver%20Layer-50ABF1?style=for-the-badge&logo=apache&logoColor=white)
+
+
+## Estrutura do Projeto
+
+```text
+.
+├── config/                  # Configurações do Airflow
+├── dags/                    # DAGs do Apache Airflow
+├── data/                    # Dados gerados pelo pipeline (ignorado no Git)
+├── logs/                    # Logs locais e de execução do Airflow (ignorado no Git)
+├── notebooks/               # Explorações e testes
+├── plugins/                 # Plugins customizados do Airflow
+├── src/
+│   └── eia_projeto_pipeline/
+│       ├── bronse.py
+│       ├── silver.py
+│       └── load.py
+├── .env.example             # Exemplo de variáveis de ambiente
+├── docker-compose.yaml      # Serviços Airflow, PostgreSQL, Redis e pgAdmin
+├── main.py                  # Ponto de entrada para execução local/avulsa
+└── pyproject.toml           # Dependências e configuração do projeto
+```
+
+## Baixando gerenciador de pacotes UV
+
+Para instalar o uv no Linux/WSL (Ubuntu), o método oficial e mais direto é através do script de instalação da Astral:
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+Além disso, visualize a versão a ser utilizada pelo uv:
+```bash
+uv --version
+```
+Para iniciar o projeto no diretório atual rode o comando abaixo no terminal:
+
+```bash
+uv init
+```
+## Abrindo o ambiente virtual e criando pastas/arquivos adicionais
+
+No momento em que este o gerenciador de pacotes for instalado dentro do Terminal (WSL/Ubuntu), rode o seguinte comando abaixo:
+
+```bash
+code .
+```
+Ao entrar na sua aplicação, percebe-se que o uv cria automaticamente os arquivo **pyproject.toml**, **ambiente virtual (.venv)**, **python-version**, **uv.lock**, **README.md**.
+
+Vale ressaltar que o arquivo **uv.lock** atualiza sempre que qualquer biblioteca/dependência seja instalada.
+
+Agora que temos as pastas geradas automaticamente pelo **uv** precisamos criar as pastas **config**, **src/eia_projeto_pipeline**, **data**, **notebooks** (caso queira aplicar testes de notebook):
+
+```bash
+mkdir data src data notebooks
+```
+
+Criar os arquivos **.env** para salvar informações de maneira segura, sem seja exposto diretamente no código.
+
+```bash
+touch .env .gitignore
+```
+
+Para salvar informações no nosso .env em local seguro, sem que seja exposto no script, gravamos nosso arquivo .env dentro do **.gitgnore**
+
+```bash
+echo ".env" >> .gitignore
+```
+
+## Ativando o ambiente virtual com o uv
+
+Depois que as configurações foram configuradas vamos criar nosso ambiente virtual:
+
+```bash
+uv venv
+```
+Como ativar:
+
+```bash
+source .venv/bin/activate
+```
+
+## Iniciando versionamento e conectando com repositório Github
+
+Depois que nosso ambiente está habilitado podemos salvar nossas alterações em commits.
+
+```bash
+git init
+git add .
+git commit -m ""
+git log --oneline # foi muito utilizado para verificar os commits realizados e até realizar ajustes em commits já dados.
+```
+OBS: Para cada modificação relevante dentro do projeto foi utilizado o **git commit**.
+
+Caso queira já vincular o projeto com o repositório do **Github**:
+
+```bash
+git git remote add origin coloque_o_link_do_repositório
+git push -u origin main
+```
+
+## Instalando e validando as dependências
+
+Para instalar dependências foi utilizado a própria funcionalidade do **add** do **uv**:
+
+```bash
+uv add pandas requests sqlalchemy psycopg2-binary
+```
+Agora podemos validar se as dependências foram instaladas com sucesso ao entrar no arquivo **pyproject.toml** e poderá verificar que aparece da seguinte maneira:
+
+```toml
+dependencies = [
+    "pandas>=3.1.2",
+    "psycopg2-binary>=2.9.13",
+    "python-dotenv>=1.2.4",
+    "requests>=2.34.2",
+    "sqlalchemy>=2.1.10",
+]
+```
+Adicione dentro do **.gitignore** os seguintes arquivos e pastas da aplicação:
+
+```gitignore
+.env
+src/eia_projeto_pipeline/__pycache__/
+data/
+.venv/
+config/
+logs/
+```
+
+## **Ingestão de dados**
+
+Para iniciarmos a ingestão dos dados, primeiro, precisamos inserir a nossa api_key gerada pelo EIA (Energy Information Administration) dentro do arquivo **.env**.
+
+Agora deve ser criado o arquivo nomeado **bronze.py** dentro da nossa pasta **src/eia_projeto_pipeline** e logo em seguida vamos validar se o caminho para acessar o nossa secret key da EIA:
+
+```python
+BASE_DIR = Path(__file__).resolve().parents[2]
+ENV_PATH = BASE_DIR / ".env"
+DEFAULT_OUTPUT_PATH = BASE_DIR / "data" / "raw_data.json"
+
+if ENV_PATH.exists():
+    load_dotenv(dotenv_path=ENV_PATH)
+```
+> veja o código completo em ['src/eia_projeto_pipeline/bronse.py'](src/eia_projeto_pipeline/bronse.py)
+
+Agora definimos o endpoint onde serão realizadas as requisições para obtermos os dados brutos:
+
+```python
+URL = "https://api.eia.gov/v2/electricity/rto/daily-region-data/data/"
+```
+Definimos os parâmetros necessários:
+
+```python
+def get_default_params() -> dict:
+    return {
+        "api_key": os.getenv("API_KEY"),
+        "data[]": "value",
+        "sort[0][column]": "period",
+        "sort[0][direction]": "desc",
+        "offset": 0,
+        "length": 5000,
+    }
+...
+```
+> veja o código completo em ['src/eia_projeto_pipeline/bronse.py'](src/eia_projeto_pipeline/bronse.py)
+
+Para validações do status_code da requisição vale a pena criar condicionais pequenas e depois ajustar dentro da sua preferência:
+```python
+if response.status_code == 200:
+    print(response.status_code)
+else:
+    print(response.status_code)
+
+```
+## **Transformação dos dados**
+Depois que os dados brutos forem extraídos e ingeridos para dentro da pasta de **data/** vamos partir para as transformações.
+
+```python
+''' 
+validação do caminho e carregando arquivo json
+'''
+def load_dataframe(path_name: str | Path) -> pd.DataFrame:
+    ''' 
+    Validando se o caminho existe
+    '''
+    path = Path(path_name)
+
+    if not path.exists():
+        raise FileNotFoundError(f"Arquivo não encontrado: {path}")
+
+    '''
+    Carregando o arquivo por meio do caminho existente
+    '''
+    with path.open("r", encoding="utf-8") as f:
+        raw_data = json.load(f)
+...
+```
+> veja o código completo em ['src/eia_projeto_pipeline/silver.py'](src/eia_projeto_pipeline/silver.py)
+
+
+## **Criando o Contêiner no Docker**
+
+Para este projeto geramos a imagem padrão do airflow:
+
+```bash
+curl -LfO 'https://airflow.apache.org/docs/apache-airflow/3.4.0/docker-compose.yaml'
+```
+
+Depois baixamos as imagens do Postgres:
+```bash
+docker pull postgres
+```
+
+E também o Pgadmin para gerenciamento do banco de dados:
+```bash
+docker pull dpage/pgadmin4
+```
+
+Depois que validar usando o **docker compose ps** e os contêiner tiver com status 'healthy' rode:
+
+```bash
+docker compose up airflow-init
+```
+Aguarde ficar com status healthy baixe o restante dos contêiners:
+
+```bash
+docker compose up -d
+```
+
+Validando em teste se há algum erro com o airflow:
+```bash
+docker compose exec airflow-dag-processor airflow dags list-import-errors
+```
+Se retornar sem nenhum valor, significa que o arquivo está pronto.
+
+Agora podemos testar se a DAG do Airflow dentro do contîner do docker está funcionando normalmente:
+```bash
+docker compose exec airflow-scheduler airflow dags list
+```
+
+O resultado deve aparecer igual o exemplo abaixo:
+```bash
+dag_id                      | fileloc                               | owners  | is_paused | bundle_name | bundle_version
+============================+=======================================+=========+===========+=============+===============
+projeto_pipeline_eia_energy | /opt/airflow/dags/pipeline_eia_energy | matheus | True      | dags-folder | None
+                            | _dag.py 
+```
