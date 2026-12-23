@@ -271,13 +271,32 @@ docker compose ps
 ```
 **Verifique o vídeo abaixo**:
 
-<video controls src="Ubuntu_video.mp4" title="Title"></video>
+https://github.com/user-attachments/assets/c042bf53-9113-44d0-a62a-b8f49b063077
+
 
 Depois que validar o resultado, é hora de validar se o **localhost** definido do Airflow está funcionando normamente. No meu caso, defini a porta como sendo 8080.
 
 
 **Verifique o vídeo abaixo**:
 
-<video controls src="Airflow.mp4" title="Title"></video>
+https://github.com/user-attachments/assets/5dd8c1e0-677b-4a50-8aba-bdc44f3d2985
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 Vale destacar que o Airflow para este projeto fica ativo apenas se o Contêiner do Docker estiver ativo.
