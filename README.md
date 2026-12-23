@@ -1,10 +1,18 @@
 
 ## **Ferramentas utilizadas no projeto**
 
+Para este projeto vamos precisar das seguintes ferramentas e linguagens listadas abaixo:
+
+#### **python**
+
+
+
 ![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+
+
+
 ![Apache Airflow](https://img.shields.io/badge/Apache%20Airflow-3.4.0-017CEE?style=for-the-badge&logo=Apache%20Airflow&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-![Redis](https://img.shields.io/badge/Redis-7.2-DC382D?style=for-the-badge&logo=redis&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![Pandas](https://img.shields.io/badge/Pandas-Data%20Processing-150458?style=for-the-badge&logo=pandas&logoColor=white)
 ![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-ORM%20%26%20Upsert-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white)
@@ -244,7 +252,7 @@ docker compose exec airflow-dag-processor airflow dags list-import-errors
 ```
 Se retornar sem nenhum valor, significa que o arquivo está pronto.
 
-Agora podemos testar se a DAG do Airflow dentro do contîner do docker está funcionando normalmente:
+Agora podemos testar se a DAG do Airflow dentro do contêiner do docker está funcionando normalmente:
 ```bash
 docker compose exec airflow-scheduler airflow dags list
 ```
@@ -256,3 +264,20 @@ dag_id                      | fileloc                               | owners  | 
 projeto_pipeline_eia_energy | /opt/airflow/dags/pipeline_eia_energy | matheus | True      | dags-folder | None
                             | _dag.py 
 ```
+Agora precisamos visualizar se todos os Contêiners estão funcionando e em status '*healthy*' com o seguinte comando abaixo:
+
+```bash
+docker compose ps
+```
+**Verifique o vídeo abaixo**:
+
+<video controls src="Ubuntu_video.mp4" title="Title"></video>
+
+Depois que validar o resultado, é hora de validar se o **localhost** definido do Airflow está funcionando normamente. No meu caso, defini a porta como sendo 8080.
+
+
+**Verifique o vídeo abaixo**:
+
+<video controls src="Airflow.mp4" title="Title"></video>
+
+Vale destacar que o Airflow para este projeto fica ativo apenas se o Contêiner do Docker estiver ativo.

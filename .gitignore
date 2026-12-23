@@ -3,4 +3,6 @@ src/projeto_pipeline_eia_energy/__pycache__/
 data/
 .venv/
 config/
+Airflow.mp4
+Ubuntu_video.mp4
 logs/
