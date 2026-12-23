@@ -1,25 +1,41 @@
+## **Objetivo do Projeto**
 
-## **Ferramentas utilizadas no projeto**
+O objetivo deste projeto é coletar, tratar e disponibilizar dados de energia elétrica de forma automatizada e estruturada, aplicando boas práticas de arquitetura de dados (**Medallion Architecture**), modelagem relacional (**3NF**) e orquestração em contêineres.
+
+---
+
+## **Arquitetura e Fluxo de Dados**
+
+O pipeline é dividido em três camadas principais, orquestradas por uma DAG no **Apache Airflow**:
+
+1. **Bronze (Extração):** consumo da API REST da EIA e armazenamento dos dados brutos em `JSON`.
+2. **Silver (Transformação):** limpeza, padronização e conversão dos dados para o formato colunar `Parquet`.
+3. **Gold / Carga (PostgreSQL):** carregamento das tabelas normalizadas (`3NF`) no banco PostgreSQL:
+   - `respondents`
+   - `series_types`
+   - `timezones`
+   - `pipeline_eia_energy`
+4. **Infraestrutura e Orquestração (Docker / Docker Compose):** serviços isolados na mesma rede (`airflow-scheduler`, `airflow-dag-processor`, `postgres`, `redis` e `pgadmin`) com variáveis de ambiente via `.env`.
+5. **Observabilidade e Consulta (pgAdmin 4):** conexão ao serviço `postgres` (porta `5432`) para executar queries, auditar tabelas e validar os resultados da carga.
+
+### **Tecnologias utilizadas no projeto**
 
 Para este projeto vamos precisar das seguintes ferramentas e linguagens listadas abaixo:
 
-#### **python**
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Apache Airflow](https://img.shields.io/badge/Apache%20Airflow-017CEE?style=for-the-badge&logo=apacheairflow&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-150458?style=for-the-badge&logo=pandas&logoColor=white)
+![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white)
+![Apache Parquet](https://img.shields.io/badge/Apache%20Parquet-50ABF1?style=for-the-badge&logo=apache&logoColor=white)
+![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)
+![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
+![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
+![WSL](https://img.shields.io/badge/WSL-4E9A06?style=for-the-badge&logo=linux&logoColor=white)
+![Ubuntu](https://img.shields.io/badge/Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)
 
-
-
-![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)
-
-
-
-![Apache Airflow](https://img.shields.io/badge/Apache%20Airflow-3.4.0-017CEE?style=for-the-badge&logo=Apache%20Airflow&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![Pandas](https://img.shields.io/badge/Pandas-Data%20Processing-150458?style=for-the-badge&logo=pandas&logoColor=white)
-![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-ORM%20%26%20Upsert-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white)
-![Parquet](https://img.shields.io/badge/Apache%20Parquet-Silver%20Layer-50ABF1?style=for-the-badge&logo=apache&logoColor=white)
-
-
-## Estrutura do Projeto
+## **Estrutura do Projeto**
 
 ```text
 .
@@ -40,7 +56,7 @@ Para este projeto vamos precisar das seguintes ferramentas e linguagens listadas
 └── pyproject.toml           # Dependências e configuração do projeto
 ```
 
-## Baixando gerenciador de pacotes UV
+## **Baixando gerenciador de pacotes UV**
 
 Para instalar o uv no Linux/WSL (Ubuntu), o método oficial e mais direto é através do script de instalação da Astral:
 
@@ -56,7 +72,7 @@ Para iniciar o projeto no diretório atual rode o comando abaixo no terminal:
 ```bash
 uv init
 ```
-## Abrindo o ambiente virtual e criando pastas/arquivos adicionais
+## **Abrindo o ambiente virtual e criando pastas/arquivos adicionais**
 
 No momento em que este o gerenciador de pacotes for instalado dentro do Terminal (WSL/Ubuntu), rode o seguinte comando abaixo:
 
@@ -85,7 +101,7 @@ Para salvar informações no nosso .env em local seguro, sem que seja exposto no
 echo ".env" >> .gitignore
 ```
 
-## Ativando o ambiente virtual com o uv
+## **Ativando o ambiente virtual com o uv**
 
 Depois que as configurações foram configuradas vamos criar nosso ambiente virtual:
 
@@ -98,7 +114,7 @@ Como ativar:
 source .venv/bin/activate
 ```
 
-## Iniciando versionamento e conectando com repositório Github
+## **Iniciando versionamento e conectando com repositório Github**
 
 Depois que nosso ambiente está habilitado podemos salvar nossas alterações em commits.
 
@@ -281,34 +297,15 @@ Depois que validar o resultado, é hora de validar se o **localhost** definido d
 
 https://github.com/user-attachments/assets/5dd8c1e0-677b-4a50-8aba-bdc44f3d2985
 
+Agora podemos também entrar no pgadmin para validar se podemos ter acesso ao banco de dados que criamos, usando o localhost delimitado. Abaixo é possível ver o vídeo da interface da plataforma.
 
+**Verifique o vídeo abaixo**:
 
 https://github.com/user-attachments/assets/601d180d-2bf3-40ae-aa34-1b5e2a92fe3a
 
+Também podemos consultar as tabelas utilizando o SQL.
 
-
+**Verifique o vídeo abaixo**:
 
 https://github.com/user-attachments/assets/cea3fbc2-83f6-4ff5-b17d-79f669915ccc
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Vale destacar que o Airflow para este projeto fica ativo apenas se o Contêiner do Docker estiver ativo.
