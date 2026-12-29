@@ -3,6 +3,13 @@
 O objetivo deste projeto é desenvolver um pipeline de ETL orquestrado pelo `Apache Airflow` em um ambiente dockerizado. A arquitetura inclui a persistência dos dados no PostgresSQL como Data Warehouse (DW) para realização do monitoramento e consultas rápidas via pgAdim, mantendo o ecossistema isolado para performance e persistência dos dados, sem sobrecarregar o sistema operacional hospedeiro.
 
 ---
+## **Ilustração da arquitetura**
+
+
+
+Fonte: autoral, utilizando do Draw.io
+
+---
 
 ## **Detalhe sobre a Arquitetura do projeto**
 
@@ -123,7 +130,7 @@ Depois que nosso ambiente está habilitado podemos salvar nossas alterações em
 git init
 git add .
 git commit -m ""
-git log --oneline # foi muito utilizado para verificar os commits realizados e até realizar ajustes em commits já dados.
+git log --oneline # foi muito utilizado no projeto para verificar os commits realizados e até realizar ajustes em commits já dados.
 ```
 OBS: Para cada modificação relevante dentro do projeto foi utilizado o **git commit**.
 
@@ -291,22 +298,41 @@ docker compose ps
 https://github.com/user-attachments/assets/c042bf53-9113-44d0-a62a-b8f49b063077
 
 
-Depois que validar o resultado, é hora de validar se o **localhost** definido do Airflow está funcionando normamente. No meu caso, defini a porta como sendo 8080.
+Depois que validar o resultado, é hora de validar se o **host** definido do Airflow interno está habilitado para ser acessado pelo **localhost** do ambiente de desenvolvimento. No meu caso, deixei o endereço padrão do localhost da minha máquina e o host interno do Apache Airflow configurado no Docker como **8080:8080**.
 
 
 **Verifique o vídeo abaixo**:
 
 https://github.com/user-attachments/assets/5dd8c1e0-677b-4a50-8aba-bdc44f3d2985
 
-Agora podemos também entrar no pgadmin para validar se podemos ter acesso ao banco de dados que criamos, usando o localhost delimitado. Abaixo é possível ver o vídeo da interface da plataforma.
+Agora podemos também entrar no pgadmin para validar se podemos ter acesso ao banco de dados que criamos, usando o localhost e o host delimitados anteriormente. Abaixo é possível ver o vídeo da interface da plataforma.
 
 **Verifique o vídeo abaixo**:
 
 https://github.com/user-attachments/assets/601d180d-2bf3-40ae-aa34-1b5e2a92fe3a
 
-Também podemos consultar as tabelas utilizando o SQL.
+Também podemos consultar as tabelas utilizando o SQL dentro do próprio pdAdmin.
 
 **Verifique o vídeo abaixo**:
 
 https://github.com/user-attachments/assets/cea3fbc2-83f6-4ff5-b17d-79f669915ccc
 
+
+## **Considerações finais**
+
+Agora que temos nosso projeto finalizado, gostaria de primeiramente agradecer por ler até aqui. Em caso de alguma sugestões de melhoria pode entrar em contato comigo para trocarmos algumas figurinhas, bora aprender juntos! ⚒️
+
+**Meus contatos:**
+
+<a href="mailto:mathbarbosantana@gmail.com">
+  <img src="https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white" height="32" alt="Gmail">
+</a><br>
+<a href="https://instagram.com/_mathlummys">
+  <img src="https://img.shields.io/badge/Instagram-%23E4405F.svg?style=for-the-badge&logo=Instagram&logoColor=white" height="32" alt="Instagram">
+</a><br>
+<a href="https://github.com/Math10920">
+  <img src="https://img.shields.io/badge/GitHub-24292F?style=for-the-badge&logo=github&logoColor=white" height="32" alt="GitHub">
+</a><br>
+<a href="https://wa.me/5511981125475">
+  <img src="https://img.shields.io/badge/WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" height="32" alt="WhatsApp">
+</a>
