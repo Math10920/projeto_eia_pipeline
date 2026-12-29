@@ -1,20 +1,21 @@
 ## **Objetivo do Projeto**
 
-O objetivo deste projeto é coletar, tratar e disponibilizar dados de energia elétrica de forma automatizada e estruturada, aplicando boas práticas de arquitetura de dados (**Medallion Architecture**), modelagem relacional (**3NF**) e orquestração em contêineres.
+O objetivo deste projeto é desenvolver um pipeline de ETL orquestrado pelo `Apache Airflow` em um ambiente dockerizado. A arquitetura inclui a persistência dos dados no PostgresSQL como Data Warehouse (DW) para realização do monitoramento e consultas rápidas via pgAdim, mantendo o ecossistema isolado para performance e persistência dos dados, sem sobrecarregar o sistema operacional hospedeiro.
 
 ---
 
-## **Arquitetura e Fluxo de Dados**
+## **Detalhe sobre a Arquitetura do projeto**
 
 O pipeline é dividido em três camadas principais, orquestradas por uma DAG no **Apache Airflow**:
 
 1. **Bronze (Extração):** consumo da API REST da EIA e armazenamento dos dados brutos em `JSON`.
 2. **Silver (Transformação):** limpeza, padronização e conversão dos dados para o formato colunar `Parquet`.
-3. **Gold / Carga (PostgreSQL):** carregamento das tabelas normalizadas (`3NF`) no banco PostgreSQL:
-   - `respondents`
-   - `series_types`
-   - `timezones`
-   - `pipeline_eia_energy`
+3. **Gold / Carga (PostgreSQL):** conexão com o o banco de dados e criação das tabelas fato e dimensões do banco PostgreSQL:
+
+   - `respondents`(dim_table)
+   - `series_types` (dim)
+   - `timezones` (dim)
+   - `pipeline_eia_energy` (fact_table)
 4. **Infraestrutura e Orquestração (Docker / Docker Compose):** serviços isolados na mesma rede (`airflow-scheduler`, `airflow-dag-processor`, `postgres`, `redis` e `pgadmin`) com variáveis de ambiente via `.env`.
 5. **Observabilidade e Consulta (pgAdmin 4):** conexão ao serviço `postgres` (porta `5432`) para executar queries, auditar tabelas e validar os resultados da carga.
 
@@ -133,7 +134,7 @@ git git remote add origin coloque_o_link_do_repositório
 git push -u origin main
 ```
 
-## Instalando e validando as dependências
+## **Instalando e validando as dependências**
 
 Para instalar dependências foi utilizado a própria funcionalidade do **add** do **uv**:
 
