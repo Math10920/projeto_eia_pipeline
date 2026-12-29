@@ -5,6 +5,8 @@ O objetivo deste projeto é desenvolver um pipeline de ETL orquestrado pelo `Apa
 ---
 ## **Ilustração da arquitetura**
 
+<img width="4596" height="2321" alt="image" src="https://github.com/user-attachments/assets/d7c37f68-ba2a-404c-8124-289649b6edea" />
+
 
 
 Fonte: autoral, utilizando do Draw.io
